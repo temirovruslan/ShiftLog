@@ -1,4 +1,4 @@
-export interface Shift {
+export interface ShiftType {
     id: number
     workerId: string
     startTime: Date

@@ -6,7 +6,8 @@ const errorHandlerMiddleware = async (err: Error, req: Request, res: Response, n
         res.status(err.statusCode).json({ message: err.message })
     }
     else {
-        res.status(500).json({ message: "Something went wrong" })
+        console.log(err)
+        res.status(500).json({ message: err.message })
     }
 }
 
