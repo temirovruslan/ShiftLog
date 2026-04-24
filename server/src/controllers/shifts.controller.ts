@@ -1,5 +1,6 @@
 import { Request, Response } from 'express'
 import { Shift } from '../types/shift.types'
+import { BadRequestError, NotFoundError } from '../errors'
 
 
 const shiftsStore: Shift[] = []
@@ -13,8 +14,7 @@ const startShift = async (req: Request, res: Response) => {
     )
 
     if (alreadyOnShift) {
-        res.status(400).json({ message: 'You already have an active shift' })
-        return
+        throw new BadRequestError("Worker already on shift")
     }
 
     const newShift = {
@@ -35,16 +35,15 @@ const stopShift = async (req: Request, res: Response) => {
     const { workerId, notes } = req.body
     const endtime = new Date()
     if (notes.length < 1 || notes === 'undefined') {
-        res.status(400).json({ message: "Notes cannot be empty" })
-        return // return is empty here STOPS the function from continue
+        throw new BadRequestError("Notes cannot be empty")
     }
 
 
     const findActiveShift = shiftsStore.find(shift => shift.workerId === workerId && shift.status === "active")
 
     if (!findActiveShift) {
-        res.status(404).json({ message: "Worker not founded" })
-        return
+        throw new NotFoundError('No active shifts')
+        
     }
     findActiveShift.endTime = endtime
     findActiveShift.status = "completed"
@@ -64,8 +63,8 @@ const getAllShifts = async (req: Request, res: Response) => {
 const getMyShifts = async (req: Request, res: Response) => {
     const workerId = req.query.workerId as string
     if (!workerId) {
-        res.status(500).json({ message: `No shifts with such ${workerId}` })
-        return
+        throw new BadRequestError('Worker id is required')
+        
     }
     const myShifts = shiftsStore.filter(shift => shift.workerId === workerId)
     res.status(200).send(myShifts)

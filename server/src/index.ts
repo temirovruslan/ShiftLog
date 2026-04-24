@@ -1,10 +1,17 @@
-// index.ts only launch the server
+import 'dotenv/config'
 import app from './app'
+import connectDB from './db/connect';
 
-const PORT = 5000
+const PORT = process.env.PORT || 5000;
 
 
 
-app.listen(PORT, () => {
-    console.log(`✅✅✅ Server runs at port ${PORT} ✅✅✅`)
+app.listen(PORT, async () => {
+    try {
+        await connectDB(process.env.MONGO_URI)
+        console.log(`✅✅✅ Server runs at port ${PORT} ✅✅✅`)
+
+    } catch (error) {
+        console.log(error)
+    }
 })
