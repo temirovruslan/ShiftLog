@@ -1,11 +1,14 @@
 import { Router } from "express";
 const router = Router()
+import auth from "../middleware/auth.middleware";
+import { startShift, stopShift, getAllShifts, getMyShifts } from '../controllers/shifts.controller'
 
-import {startShift,stopShift, getAllShifts, getMyShifts} from '../controllers/shifts.controller'
 
-router.post('/start', startShift)
-router.post('/stop', stopShift)
-router.get('/', getAllShifts)
-router.get('/my', getMyShifts)
+// shift
+router.post('/start', auth, startShift)
+router.post('/stop', auth, stopShift)
+router.get('/', auth, getAllShifts)
+router.get('/my', auth, getMyShifts)
+
 
 export default router

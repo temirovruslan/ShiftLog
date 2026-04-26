@@ -1,6 +1,6 @@
 import mongoose from 'mongoose'
 import { Schema, InferSchemaType } from 'mongoose'
-
+import bcrypt from "bcryptjs"
 
 const userSchema = new mongoose.Schema({
     name: {
@@ -23,10 +23,16 @@ const userSchema = new mongoose.Schema({
     },
     site: {
         type: Schema.Types.ObjectId,
-        ref: "Site",
-        required: true
+        ref: "Site"
     }
 })
+
+userSchema.pre("save", async function () {
+    if (!this.isModified('password')) return
+    const salt = await bcrypt.genSalt(10)
+    this.password = await bcrypt.hash(this.password, salt)
+})
+
 export type UserDocument = InferSchemaType<typeof userSchema>
 
 export default mongoose.model('User', userSchema)

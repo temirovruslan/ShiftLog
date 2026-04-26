@@ -10,7 +10,7 @@ import { StatusCodes } from 'http-status-codes'
 // let nextShiftId = 1
 
 const startShift = async (req: Request, res: Response) => {
-    const workerId = req.body.workerId
+    const workerId = req.user!.id
 
     // const alreadyOnShift = shiftsStore.find(
     //     (shift) => shift.workerId === workerId && shift.status === 'active'
@@ -40,7 +40,8 @@ const startShift = async (req: Request, res: Response) => {
 const stopShift = async (req: Request, res: Response) => {
     // if user press STOP it should check notes 
     // notes - empty - error
-    const { workerId, notes } = req.body
+    const { notes } = req.body
+    const workerId = req.user!.id
     const endtime = new Date()
     if (notes.length < 1 || notes === 'undefined') {
         throw new BadRequestError("Notes cannot be empty")
@@ -73,7 +74,9 @@ const getAllShifts = async (req: Request, res: Response) => {
 
 
 const getMyShifts = async (req: Request, res: Response) => {
-    const workerId = req.query.workerId as string
+
+    const workerId = req.user!.id
+
     if (!workerId) {
         throw new BadRequestError('Worker id is required')
 
